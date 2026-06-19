@@ -1,0 +1,17 @@
+{
+  "name": "Health Tracker",
+  "short_name": "Health",
+  "description": "Mobile health tracker with 7, 10, and 30 day averages.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0e1726",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

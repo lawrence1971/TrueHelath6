@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1726" />
+    <title>Health Tracker</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Mobile App</p>
+          <h1>Health Tracker</h1>
+        </div>
+        <button class="icon-button" id="refreshButton" type="button" aria-label="Refresh sheet data">Refresh</button>
+      </header>
+
+      <nav class="app-tabs" aria-label="App sections">
+        <button class="tab-button is-active" type="button" data-view="dashboardView">Dashboard</button>
+        <button class="tab-button" type="button" data-view="logView">Log Entry</button>
+      </nav>
+
+      <section id="dashboardView" class="app-view">
+        <section class="hero-panel">
+          <div>
+            <p class="panel-label">Current Weight</p>
+            <div class="hero-value"><span id="currentWeight">--</span><small>lb</small></div>
+            <p class="muted" id="lastUpdated">Connect your sheet to load the latest data.</p>
+          </div>
+          <div class="status-pill" id="syncStatus">Ready</div>
+        </section>
+
+        <section class="metric-grid" aria-label="Today summary">
+          <article>
+            <span>Calories</span>
+            <strong id="todayCalories">--</strong>
+          </article>
+          <article>
+            <span>Protein</span>
+            <strong id="todayProtein">--</strong>
+          </article>
+          <article>
+            <span>Steps</span>
+            <strong id="todaySteps">--</strong>
+          </article>
+        </section>
+
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <p class="panel-label">Averages</p>
+              <h2>7, 10, and 30 Day</h2>
+            </div>
+          </div>
+          <div class="averages-table" id="averagesTable"></div>
+          <div class="chart-wrap">
+            <canvas id="trendChart" width="640" height="280" aria-label="Body weight trend chart"></canvas>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <p class="panel-label">Recent Entries</p>
+              <h2>Daily Log</h2>
+            </div>
+          </div>
+          <div class="entry-list" id="entryList"></div>
+        </section>
+      </section>
+
+      <section id="logView" class="app-view" hidden>
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <p class="panel-label">New Entry</p>
+              <h2>Log Today</h2>
+            </div>
+            <button class="text-button" id="todayButton" type="button">Today</button>
+          </div>
+
+          <form id="logForm" class="log-form">
+            <label for="logDate">Date</label>
+            <input id="logDate" name="date" type="date" required />
+
+            <div class="field-grid">
+              <div>
+                <label for="logWeight">Body Weight</label>
+                <input id="logWeight" name="bodyWeight" type="number" inputmode="decimal" step="0.1" />
+              </div>
+              <div>
+                <label for="logSteps">Steps</label>
+                <input id="logSteps" name="steps" type="number" inputmode="numeric" />
+              </div>
+            </div>
+
+            <section class="meal-section" aria-label="Meal and snack macro logging">
+              <div class="section-header compact-header">
+                <div>
+                  <p class="panel-label">Meals & Snacks</p>
+                  <h2>Daily Macros</h2>
+                </div>
+                <button class="text-button" id="addMealButton" type="button">Add meal</button>
+              </div>
+
+              <div class="macro-total-grid">
+                <article><span>Calories</span><strong id="mealCaloriesTotal">0</strong></article>
+                <article><span>Protein</span><strong id="mealProteinTotal">0g</strong></article>
+                <article><span>Carbs</span><strong id="mealCarbsTotal">0g</strong></article>
+                <article><span>Fats</span><strong id="mealFatsTotal">0g</strong></article>
+              </div>
+
+              <div class="meal-list" id="mealList"></div>
+            </section>
+
+            <label for="logWorkout">Workout</label>
+            <input id="logWorkout" name="workout" type="text" />
+
+            <label for="logNotes">Notes</label>
+            <textarea id="logNotes" name="notes" rows="3" placeholder="Optional notes"></textarea>
+
+            <div class="button-row">
+              <button id="stageEntryButton" type="submit">Stage entry</button>
+              <button class="secondary-button" id="clearLogButton" type="button">Clear</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <p class="panel-label">Sheet Row</p>
+              <h2>Copy to Daily Log</h2>
+            </div>
+            <button class="text-button" id="copyRowButton" type="button">Copy row</button>
+          </div>
+          <textarea id="csvOutput" rows="3" readonly></textarea>
+          <p class="muted">Paste this row into the next blank line of the Daily Log tab. Staged entries also appear on the dashboard on this device.</p>
+        </section>
+
+        <section class="section-card">
+          <div class="section-header">
+            <div>
+              <p class="panel-label">On This Device</p>
+              <h2>Staged Entries</h2>
+            </div>
+            <button class="text-button" id="clearStagedButton" type="button">Clear staged</button>
+          </div>
+          <div class="entry-list" id="stagedList"></div>
+        </section>
+      </section>
+
+      <section class="section-card settings-card">
+        <details>
+          <summary>Sheet setup</summary>
+          <label for="sheetUrl">Published CSV or Google Sheets URL</label>
+          <textarea id="sheetUrl" rows="3" spellcheck="false"></textarea>
+          <div class="button-row">
+            <button id="saveSourceButton" type="button">Save source</button>
+            <button id="installButton" type="button" hidden>Install app</button>
+          </div>
+          <p class="muted">
+            For GitHub Pages, publish the Daily Log tab to CSV or make the sheet link accessible.
+            Private sheets need a backend or Google sign-in.
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
